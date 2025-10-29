@@ -4,6 +4,7 @@ import { setupDatabase } from './config/dbSetup'; // Import the setup function
 
 const startServer = async () => {
   try {
+    console.log('aaaa')
     // Call the setup function which returns the configured pool
     const dbPool = await setupDatabase();
 
