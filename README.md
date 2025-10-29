@@ -26,7 +26,7 @@ A backend application for managing invoices and payments, built with Node.js, Ty
 
 1.  **Clone the repository:**
     ```bash
-    git clone <your-repository-url>
+    git clone https://github.com/iyappan-samiraj/invoice-payment-backend
     cd invoice-payment-backend
     ```
 
@@ -107,10 +107,10 @@ The project uses ESLint for code quality checks.
 
 ## Pre-commit Hooks (Husky & Lint-staged)
 
-Husky is configured to run `lint-staged` before each commit. This ensures that only linted code is committed.
+Husky is configured to run `lint` before each commit. This ensures that only linted code is committed.
 
-*   When you run `git commit`, Husky will trigger `lint-staged`.
-*   `lint-staged` will run `eslint --fix` on the files you have staged for the commit.
+*   When you run `git commit`, Husky will trigger `lint`.
+*   `lint` will run `eslint --fix` on the files you have staged for the commit.
 *   Any automatically fixable issues will be corrected, and the fixed files will be included in the commit.
 *   If there are unfixable linting errors, the commit will be aborted.
 
@@ -126,7 +126,7 @@ A Postman collection file (`InvoicePaymentAPI_Corrected.postman_collection.json`
 6.  You can now use the imported requests to interact with your API.
 
 ## Project Structure
-invoice-payment-backend/
+```invoice-payment-backend/
 ├── src/
 │ ├── shared/ # Shared domain concepts (Entity, ValueObject, UseCase, Money, Errors)
 │ ├── invoices/ # Invoice subdomain
@@ -153,4 +153,4 @@ invoice-payment-backend/
 ├── .lintstagedrc # Lint-staged configuration
 ├── package.json # Project metadata and scripts
 ├── tsconfig.json # TypeScript compiler options
-└── README.md # This file
+└── README.md # This file```
