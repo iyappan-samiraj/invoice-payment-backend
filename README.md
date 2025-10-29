@@ -147,10 +147,9 @@ A Postman collection file (`InvoicePaymentAPI_Corrected.postman_collection.json`
 ├── tests/ # Test files (if any)
 ├── .env # Environment variables (not committed)
 ├── .env.example # Example environment variables file
-├── .eslintrc.js # ESLint configuration
+├── .eslintrc.cjs # ESLint configuration
 ├── .gitignore # Files and directories ignored by Git
 ├── .husky/ # Husky hook scripts
-├── .lintstagedrc # Lint-staged configuration
 ├── package.json # Project metadata and scripts
 ├── tsconfig.json # TypeScript compiler options
-└── README.md # This file```
+└── README.md # This file
