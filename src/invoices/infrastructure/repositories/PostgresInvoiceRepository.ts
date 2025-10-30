@@ -18,33 +18,35 @@ export class PostgresInvoiceRepository implements InvoiceRepository {
     const client: PoolClient = await this.pool.connect();
     try {
       await client.query('BEGIN');
-      const data = this.mapper.toPersistence(invoice);
+      const data = this.mapper.toPersistence(invoice); // Ensure this includes the updated status
+      console.log(`Saving invoice to DB:`, data); // Debug log
       await client.query(`
-        INSERT INTO invoices (id, number, status, total_amount, currency, line_items, issued_date, due_date, client_id, created_at, updated_at)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-        ON CONFLICT (id) DO UPDATE SET
-          number = EXCLUDED.number,
-          status = EXCLUDED.status,
-          total_amount = EXCLUDED.total_amount,
-          currency = EXCLUDED.currency,
-          line_items = EXCLUDED.line_items,
-          issued_date = EXCLUDED.issued_date,
-          due_date = EXCLUDED.due_date,
-          client_id = EXCLUDED.client_id,
-          updated_at = NOW()
-      `, [
+      INSERT INTO invoices (id, number, status, total_amount, currency, line_items, issued_date, due_date, client_id, created_at, updated_at)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      ON CONFLICT (id) DO UPDATE SET
+        number = EXCLUDED.number,
+        status = EXCLUDED.status, -- Ensure status is updated
+        total_amount = EXCLUDED.total_amount,
+        currency = EXCLUDED.currency,
+        line_items = EXCLUDED.line_items,
+        issued_date = EXCLUDED.issued_date,
+        due_date = EXCLUDED.due_date,
+        client_id = EXCLUDED.client_id,
+        updated_at = NOW()
+    `, [
         data.id, data.number, data.status, data.total_amount, data.currency,
         JSON.stringify(data.line_items), data.issued_date, data.due_date, data.client_id, data.created_at, data.updated_at
       ]);
       await client.query('COMMIT');
+      console.log(`Invoice ${invoice.id} saved to DB successfully.`); // Debug log
     } catch (error) {
       await client.query('ROLLBACK');
+      console.error("Error saving invoice:", error); // Debug log
       throw error;
     } finally {
       client.release();
     }
   }
-
   async findById(id: InvoiceId): Promise<Invoice | null> {
     const res = await this.pool.query('SELECT * FROM invoices WHERE id = $1', [id.value]);
     if (res.rows.length === 0) return null;

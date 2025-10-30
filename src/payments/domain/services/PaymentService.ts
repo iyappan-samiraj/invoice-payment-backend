@@ -51,13 +51,25 @@ export class PaymentService {
 
   async deletePayment(paymentId: PaymentId): Promise<boolean> {
     const payment = await this.paymentRepo.findById(paymentId);
-    if (!payment) return false;
+    if (!payment) {
+      console.log(`Payment with ID ${paymentId.value} not found for deletion.`);
+      return false;
+    }
 
     const invoiceId = payment.invoiceId;
+    console.log(`Deleting payment ${paymentId.value} for invoice ${invoiceId.value}.`);
+
+    // CRITICAL: Delete the payment from the repository FIRST
     const deleted = await this.paymentRepo.deleteById(paymentId);
+    console.log(`Payment deletion result: ${deleted}`);
+
     if (deleted) {
-      // Update invoice status after payment is removed
+      console.log(`Calling InvoiceService to update status for invoice ${invoiceId.value} after payment deletion.`);
+      // NOW call the invoice service to recalculate and update status
       await this.invoiceService.updateInvoiceStatusAfterPaymentDeletion(invoiceId);
+      console.log(`InvoiceService call completed for invoice ${invoiceId.value}.`);
+    } else {
+      console.log(`Payment deletion failed, not updating invoice status.`);
     }
     return deleted;
   }

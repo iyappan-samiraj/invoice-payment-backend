@@ -13,8 +13,23 @@ export class InvoiceService {
   ) { }
 
   async calculatePaidAmountForInvoice(invoiceId: InvoiceId): Promise<number> {
+    console.log(`calculatePaidAmountForInvoice called for invoice ${invoiceId.value}`);
     const payments = await this.paymentRepo.findByInvoiceId(invoiceId);
-    return payments.reduce((sum, payment) => sum + payment.amount.amount, 0);
+    console.log(`Found ${payments.length} payments for invoice ${invoiceId.value}`);
+    console.log(`Payment objects retrieved:`, payments.map(p => ({ id: p.id, amount: p.amount, rawAmountValue: p.amount.amount }))); // Log individual amounts
+
+    let totalPaid = 0;
+    for (const payment of payments) {
+      console.log(`Processing payment ${payment.id}, amount object:`, payment.amount, "raw amount value:", payment.amount.amount, "type:", typeof payment.amount.amount);
+      // Ensure we are adding a number
+      const amountToAdd = Number(payment.amount.amount);
+      console.log(`Adding amount: ${amountToAdd} (converted from ${payment.amount.amount} of type ${typeof payment.amount.amount})`);
+      totalPaid += amountToAdd;
+      console.log(`Running total after payment ${payment.id}: ${totalPaid}`);
+    }
+
+    console.log(`Total paid amount calculated: ${totalPaid} (type: ${typeof totalPaid})`);
+    return totalPaid;
   }
 
   async getInvoiceWithBalance(invoiceId: InvoiceId): Promise<{ invoice: Invoice; paidAmount: number; remainingBalance: number } | null> {
