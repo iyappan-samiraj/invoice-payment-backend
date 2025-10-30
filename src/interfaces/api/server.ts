@@ -48,6 +48,10 @@ export const createServer = (dbPool: Pool): Application => {
   const updatePaymentUseCase = new UpdatePaymentUseCase(paymentRepo, paymentService, invoiceService, paymentMapper);
   const deletePaymentUseCase = new DeletePaymentUseCase(paymentService);
   const getPaymentsUseCase = new GetPaymentsUseCase(paymentRepo, invoiceService, paymentMapper);
+  // For cold start and health check up
+  app.get('/health', (req, res) => {
+    res.status(200).send('OK');
+  });
 
   // --- Routes ---
   app.use('/api/invoices', createInvoiceRouter(
